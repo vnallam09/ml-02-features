@@ -117,6 +117,9 @@ uv run python -m mlstudio.app_case
 # run my version (Phase 4: adds an engineered feature, quiz_per_hour)
 uv run python -m mlstudio.app_venkat_teja
 
+# run my custom project (Phase 5: diabetes classification)
+uv run python -m mlstudio.app_diabetes_venkat_teja
+
 # run common chores
 uv run ruff format .
 uv run ruff check . --fix

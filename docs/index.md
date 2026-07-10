@@ -50,69 +50,76 @@ the new prediction case so its columns match the training columns.
 
 ## Phase 5. Custom Project
 
-Describe your custom project and how you made your modeling decisions.
-
-Be specific about what changed from the example project.
+My custom project (`app_diabetes_venkat_teja.py`) applies the example's workflow to
+a new, real-world problem: predicting whether a person has diabetes from health-survey
+indicators. It keeps the example's function-per-step structure but changes the task,
+data, model, and evaluation.
 
 ### Basis and Data
 
-Describe the dataset, input, or example you started with.
-
-Include:
-
-- The original example dataset or input
-- The data source
-- Why you chose it, kept it, or changed it
-- Any important limitations or assumptions
+- **Original example:** `hours_scores_case.csv` — 10 synthetic students used to predict a
+  numeric exam `score`.
+- **My dataset:** `data/raw/diabetes.csv` — a sample of the CDC BRFSS 2015 Diabetes Health
+  Indicators dataset (Teboul, 2021), ~70,692 rows and 22 columns, with a binary target and a
+  balanced 50/50 class split.
+- **Why I changed it:** I wanted a realistic, larger dataset with a categorical outcome so I
+  could practice feature *selection* and *scaling* — the heart of this module — rather than a
+  10-row toy set. The data is already numeric-encoded and has no missing values, which keeps
+  the focus on features rather than cleaning.
+- **Limitations/assumptions:** the columns are self-reported survey answers, and the balanced
+  sample is not the real population prevalence, so accuracy here overstates real-world screening
+  difficulty.
 
 ### Modeling Approach
 
-Describe the problem type and modeling approach for this project.
-
-Include:
-
-- Is this supervised or unsupervised and how do you know
-- Is this classification, regression, clustering, recommendation, forecasting, or another type of ML task
-- What kind of target works well for this approach
-- Why your selected model or method is appropriate
+- **Supervised**, because every row has a known label (`Diabetes_binary`) to learn from.
+- **Classification** (a 0/1 outcome), which is the key shift from the example's **regression**.
+- A binary, roughly balanced target works well for logistic regression.
+- I used a **StandardScaler → LogisticRegression** pipeline: scaling matters because BMI and
+  Age have far larger ranges than the many 0/1 flags, and logistic regression is a simple,
+  interpretable baseline whose coefficients relate directly to the features I selected.
 
 ### Target
 
-Describe the example target variable.
-
-Then describe your chosen target variable.
-
-Explain how your target choice changes the modeling approach, interpretation, or evaluation.
+- **Example target:** `score`, a continuous number (regression → evaluated with MAE / R²).
+- **My target:** `Diabetes_binary`, a category (0 = no diabetes, 1 = diabetes/prediabetes).
+- Because the target is now a class, I evaluate with **accuracy, precision, and recall** and a
+  confusion matrix instead of MAE / R², and I interpret a probability of belonging to class 1.
 
 ### Features
 
-Describe the example features.
+- **Example features:** five fixed numeric columns (hours studied, quizzes, attendance, sleep,
+  prior score).
+- **My features:** rather than hard-coding a list, I **selected** the 8 features most correlated
+  with the target — `GenHlth, HighBP, BMI, HighChol, Age, DiffWalk, PhysHlth, Income` — out of
+  21 candidates, then **scaled** them. This directly exercises the module's feature-selection
+  skill: keep the informative columns and drop the weak/redundant ones.
 
-Then describe the features you used to predict your target.
-
-Explain what you changed, added, removed, or kept and why.
+![Selected features ranked by correlation with the diabetes target](./images/diabetes_features.png)
 
 ### Evaluation and Results
 
-Describe how you evaluated your model.
+- **Metric/evidence:** accuracy, precision, recall on a 30% stratified hold-out test set, plus a
+  confusion matrix.
+- **Main result:** **74.4% accuracy, 0.733 precision, 0.769 recall** — the model correctly flags
+  about 77% of true diabetes cases.
+- **Reaction:** a useful, believable result. It is far more realistic than the example's perfect
+  R² = 1.00, and recall slightly above precision means the model leans toward catching cases (few
+  missed) at the cost of some false alarms — a reasonable trade-off for a health screen.
+- **Weakness / next step:** ~2,970 false positives remain; I could tune the decision threshold,
+  try more features or a tree-based model, and validate on the real (imbalanced) population.
 
-Include:
-
-- The metric or evidence you used
-- The main result
-- Whether the result was useful, interesting, surprising, or disappointing
-- Any weakness, limitation, or next improvement
+![Confusion matrix on the held-out test set](./images/diabetes_confusion_matrix.png)
 
 ### Summary
 
-Summarize your custom project.
-
-Include:
-
-- How you implemented your custom model
-- What results you got
-- What you learned
-- How well you exercised the skills covered in this project
-- What kinds of real problems you could apply these skills to in the future
-
-Display at least one image or screenshot showing your work.
+I implemented the custom model by reusing the example's step-by-step structure and swapping in a
+correlation-based feature-selection step, a scaling step, and a logistic-regression classifier.
+The model reached ~74% accuracy with balanced precision and recall, and the two charts make the
+"which features matter" and "how well it classifies" story clear at a glance. I learned that the
+*framing* (target type) drives everything downstream — the model, the metrics, and the
+interpretation — and that a few well-chosen, scaled features can carry a simple model a long way.
+I exercised the module's core skills (exploring features, selecting features by correlation,
+scaling, and evaluating a classifier). These same skills apply to many real problems: churn
+prediction, loan-default risk, equipment-failure detection, or any screening task where you must
+pick the informative inputs and justify the result.
