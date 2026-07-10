@@ -21,19 +21,32 @@ to get the example projects running on your machine.
 
 ## Phase 4. Technical Modification
 
-Describe your small technical modification to the example project.
+**What I changed.** I copied the example `app_case.py` to `app_venkat_teja.py`
+(leaving the example untouched) and added one engineered feature,
+`quiz_per_hour = practice_quizzes / hours_studied`, in a new
+`add_engineered_features()` step. The feature is added to `FEATURE_COLS`, so the
+model now trains on six features instead of five and the new feature appears in
+the coefficient chart and the summary.
 
-Include:
+**Why I chose it.** This module is about feature engineering, and a ratio like
+"quizzes completed per hour of study" captures study *efficiency* that neither
+`practice_quizzes` nor `hours_studied` shows on its own. It is the smallest change
+that actually demonstrates the module's core skill.
 
-- What you changed
-- Why you chose that change
-- How you verified that it worked
-- What result, output, chart, metric, or behavior confirmed the change
+**How I verified it.** I ran `uv run python -m mlstudio.app_venkat_teja` and
+confirmed the log shows the engineering step, `quiz_per_hour` in the feature list,
+and a new coefficient bar. I also ran `ruff`, `pyright`, and the original
+`app_case` to confirm nothing else broke.
 
-Compared with the example project,
-explain what is different and why the change matters.
+**What confirmed the change.** The summary now lists six features including
+`quiz_per_hour`, MAE moved from 0.48 to 0.90 and R-squared from 1.00 to 0.99,
+and the single-case prediction shifted from 83.4 to 84.0 — small, explainable
+movements caused entirely by the added feature.
 
-Was it easy, or surprisingly challenging and why do you think so?
+**Why it matters / difficulty.** Compared with the example, the model now
+considers *how efficiently* a student studies, not just how much. It was
+straightforward; the one gotcha was remembering to engineer the same feature for
+the new prediction case so its columns match the training columns.
 
 ## Phase 5. Custom Project
 
