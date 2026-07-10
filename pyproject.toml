@@ -15,6 +15,11 @@ readme = "README.md"
 requires-python = ">=3.14"
 version = "0.1.0"
 
+# CUSTOM: Project authorship.
+authors = [
+    { name = "Venkat Teja Nallamothu" },
+]
+
 dependencies = [
     "datafun-toolkit", # logging
     "ipykernel", # notebooks
@@ -27,6 +32,12 @@ dependencies = [
     "seaborn",   # statistical data visualization built on matplotlib
     "matplotlib" # plotting library for static, animated, and interactive visualizations in Python
 ]
+
+[project.urls]
+# CUSTOM: Links to your repository and documentation site.
+Homepage = "https://github.com/vnallam09/ml-02-features"
+Documentation = "https://vnallam09.github.io/ml-02-features/"
+Repository = "https://github.com/vnallam09/ml-02-features"
 
 [project.optional-dependencies]
 dev = [
